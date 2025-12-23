@@ -65,7 +65,7 @@ fn spawn_scene(asset_server: Res<AssetServer>, mut commands: Commands) {
 
     let box_mesh = asset_server.add(Cuboid::new(1.0, 1.0, 1.0).into());
 
-    // high-level material boxes
+    // high-level material boxes (shared mesh asset)
 
     for i in 0..column_count {
         hue = (hue + hue_separation) % 360.0;
@@ -74,11 +74,11 @@ fn spawn_scene(asset_server: Res<AssetServer>, mut commands: Commands) {
             MeshMaterial3d(asset_server.add(HighLevelMaterial {
                 color: Hsla::new(hue, 0.9, 0.5, 1.0).into(),
             })),
-            Transform::from_xyz(offset + (i as f32 * separation), 0.0, 2.5),
+            Transform::from_xyz(offset + (i as f32 * separation), 0.0, 5.0),
         ));
     }
 
-    // low-level material boxes
+    // low-level material boxes (shared mesh asset)
 
     hue = 0.0;
 
@@ -89,7 +89,23 @@ fn spawn_scene(asset_server: Res<AssetServer>, mut commands: Commands) {
             LowLevelMaterial {
                 color: Hsla::new(hue, 0.9, 0.5, 0.5).into(),
             },
-            Transform::from_xyz(offset + (i as f32 * separation), 0.0, -2.5),
+            Transform::from_xyz(offset + (i as f32 * separation), 0.0, 0.0),
+        ));
+    }
+
+    // low-level material boxes
+
+    hue = 0.0;
+
+    for i in 0..column_count {
+        let box_mesh = asset_server.add(Cuboid::new(1.0, 1.0, 1.0).into());
+        hue = (hue + hue_separation) % 360.0;
+        commands.spawn((
+            Mesh3d(box_mesh),
+            LowLevelMaterial {
+                color: Hsla::new(hue, 0.9, 0.5, 0.5).into(),
+            },
+            Transform::from_xyz(offset + (i as f32 * separation), 0.0, -5.0),
         ));
     }
 }
