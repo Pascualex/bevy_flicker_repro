@@ -182,7 +182,7 @@ impl GetBatchData for LowLevelMaterialPipeline {
         SRes<RenderAssets<RenderMesh>>,
         SRes<MeshAllocator>,
     );
-    type CompareData = AssetId<Mesh>;
+    type CompareData = MainEntity;
     type BufferData = MeshUniform;
 
     fn get_batch_data(
@@ -235,9 +235,7 @@ impl GetFullBatchData for LowLevelMaterialPipeline {
         let mesh_instance = mesh_instances.get(&main_entity)?;
         Some((
             mesh_instance.current_uniform_index,
-            mesh_instance
-                .should_batch()
-                .then_some(mesh_instance.mesh_asset_id),
+            mesh_instance.should_batch().then_some(main_entity),
         ))
     }
 
