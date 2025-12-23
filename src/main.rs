@@ -27,7 +27,6 @@ fn main() {
             LowLevelMaterialPlugin,
         ))
         .add_systems(Startup, spawn_scene)
-        .add_systems(Update, move_camera)
         .run();
 }
 
@@ -63,74 +62,34 @@ fn spawn_scene(asset_server: Res<AssetServer>, mut commands: Commands) {
     let hue_separation = (8.0 / 25.0) * 360.0;
 
     let mut hue = 0.0;
-    let mut height = 0.0;
+
+    let box_mesh = asset_server.add(Cuboid::new(1.0, 1.0, 1.0).into());
 
     // high-level material boxes
 
-    let row_count = 1;
-
-    for _ in 0..row_count {
-        for j in 0..column_count {
-            hue = (hue + hue_separation) % 360.0;
-            commands.spawn((
-                Mesh3d(asset_server.add(Cuboid::new(1.0, 1.0, 1.0).into())),
-                MeshMaterial3d(asset_server.add(HighLevelMaterial {
-                    color: Hsla::new(hue, 0.9, 0.5, 1.0).into(),
-                })),
-                Transform::from_xyz(offset + (j as f32 * separation), 0.0, height),
-            ));
-        }
-
-        height -= separation;
+    for i in 0..column_count {
+        hue = (hue + hue_separation) % 360.0;
+        commands.spawn((
+            Mesh3d(box_mesh.clone()),
+            MeshMaterial3d(asset_server.add(HighLevelMaterial {
+                color: Hsla::new(hue, 0.9, 0.5, 1.0).into(),
+            })),
+            Transform::from_xyz(offset + (i as f32 * separation), 0.0, 2.5),
+        ));
     }
 
     // low-level material boxes
 
-    let row_count = 100;
-
     hue = 0.0;
-    height -= separation;
 
-    for _ in 0..row_count {
-        for j in 0..column_count {
-            hue = (hue + hue_separation) % 360.0;
-            commands.spawn((
-                Mesh3d(asset_server.add(Cuboid::new(1.0, 1.0, 1.0).into())),
-                LowLevelMaterial {
-                    color: Hsla::new(hue, 0.9, 0.5, 1.0).into(),
-                },
-                Transform::from_xyz(offset + (j as f32 * separation), 0.0, height),
-            ));
-        }
-
-        height -= separation;
-    }
-}
-
-// update systems
-
-fn move_camera(
-    camera: Single<&mut Transform, With<Camera3d>>,
-    input: Res<ButtonInput<KeyCode>>,
-    time: Res<Time>,
-) {
-    let mut transform = camera.into_inner();
-
-    let speed = 10.0;
-
-    if input.pressed(KeyCode::KeyW) {
-        transform.translation.z += speed * time.delta_secs();
-    }
-
-    if input.pressed(KeyCode::KeyS) {
-        transform.translation.z -= speed * time.delta_secs();
-    }
-
-    if input.pressed(KeyCode::KeyD) {
-        transform.translation.x += speed * time.delta_secs();
-    }
-
-    if input.pressed(KeyCode::KeyA) {
-        transform.translation.x -= speed * time.delta_secs();
+    for i in 0..column_count {
+        hue = (hue + hue_separation) % 360.0;
+        commands.spawn((
+            Mesh3d(box_mesh.clone()),
+            LowLevelMaterial {
+                color: Hsla::new(hue, 0.9, 0.5, 0.5).into(),
+            },
+            Transform::from_xyz(offset + (i as f32 * separation), 0.0, -2.5),
+        ));
     }
 }
